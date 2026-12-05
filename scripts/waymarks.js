@@ -27,6 +27,7 @@ import { THEMES }                from "./WaymarkThemes.js";
 import { WaymarkThemePickerApp } from "./WaymarkThemePickerApp.js";
 import { WaymarkPermissionsApp } from "./WaymarkPermissionsApp.js";
 import { WaymarkLayout }         from "./WaymarkLayout.js";
+import { _socket as getSocket, setSocket, emitRenderAll, emitSendToGM } from "./socket.js";
 
 const MODULE_ID = "waymarks";
 
@@ -141,11 +142,11 @@ Hooks.once("init", () => {
 // _socket.executeAsGM("createNoteAsGM", data), socketlib finds the active GM
 // and runs the registered "createNoteAsGM" handler on their machine.
 
-let _socket = null;
 
 Hooks.once("socketlib.ready", () => {
   console.log("Waymarks | socketlib.ready fired");
-  _socket = socketlib.registerModule(MODULE_ID);
+  const _socket = socketlib.registerModule(MODULE_ID);
+  setSocket(_socket);
 
   // Ownership level constants — used throughout the handlers below
   const { NONE, OBSERVER, OWNER } = CONST.DOCUMENT_OWNERSHIP_LEVELS;
@@ -371,7 +372,7 @@ async function _handleCreateWaymark() {
   if (game.user.isGM) {
     // GM creates directly, then broadcasts to all clients
     await NoteManager.createNote({ ...pos, createdBy: game.user.id });
-    _socket?.executeForEveryone("renderAll");
+    emitRenderAll();
   } else {
     // Player must relay through the GM
     const gm = game.users.find(u => u.isGM && u.active);
@@ -379,38 +380,12 @@ async function _handleCreateWaymark() {
       ui.notifications.warn(game.i18n.localize("WAYMARKS.Notify.NeedGM"));
       return;
     }
-    console.log("Waymarks | player requesting createNote via socketlib", { pos, userId: game.user.id, socketReady: !!_socket });
-    if (!_socket) {
+    const socket = getSocket;
+    if (!socket) {
       ui.notifications.error(game.i18n.localize("WAYMARKS.Notify.SocketNotReady"));
       return;
     }
-    _socket.executeAsGM("createNoteAsGM", { noteData: { ...pos, createdBy: game.user.id }, userId: game.user.id });
+    socket.executeAsGM("createNoteAsGM", { noteData: { ...pos, createdBy: game.user.id }, userId: game.user.id });
   }
 }
 
-// ─── Exported socket emit helpers ─────────────────────────────────────────
-// These are called by WaymarkRenderer to broadcast events to other clients.
-// They live here (not in WaymarkRenderer) because _socket is private to
-// this file — only this file knows how to send socket messages.
-
-/**
- * Tells all connected clients to do a full re-render.
- * Falls back to a local render if the socket isn't ready yet
- * (can happen briefly during startup).
- */
-export function emitRenderAll() {
-  if (_socket) {
-    _socket.executeForEveryone("renderAll");
-  } else {
-    universalLayer?.renderAll();
-  }
-}
-
-/**
- * Tells the GM that a player wants to share their note.
- * The GM's machine runs the "sendNoteToGM" socket handler which grants
- * all GMs Observer access so they can see the note.
- */
-export function emitSendToGM(noteId) {
-  if (_socket) _socket.executeAsGM("sendNoteToGM", { noteId, userId: game.user.id });
-}

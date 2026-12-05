@@ -51,7 +51,10 @@ export class WaymarkThemePickerApp extends HandlebarsApplicationMixin(Applicatio
       height: "auto",
     },
     window: {
-      title: game.i18n.localize("WAYMARKS.Settings.ThemePickerName"),
+      // ApplicationV2 localizes window.title automatically from a key string.
+      // Must NOT call game.i18n.localize() here — DEFAULT_OPTIONS is a static
+      // field evaluated at module load, before game.i18n exists.
+      title: "WAYMARKS.Settings.ThemePickerName",
       resizable: true,
     },
   };

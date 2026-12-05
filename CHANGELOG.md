@@ -1,5 +1,10 @@
 # Waymarks Changelog
 
+## v0.8.4
+### Fixed
+- **Theme picker window title** — The title is now given as a translation key that Foundry translates when the window opens. Before, it called `game.i18n.localize()` while the script was still loading, before translations exist.
+- **Socket helpers** — The socketlib reference and the `emitRenderAll` / `emitSendToGM` helpers moved to a new `scripts/socket.js`. This removes the circular import between `waymarks.js` and `WaymarkRenderer.js`. "Send to GM" now warns when no GM is online, and it reaches the active GM directly.
+
 ## v0.8.3
 ### Added
 - **Internationalization** — All user-facing strings moved to `lang/en.json`. Settings names and hints, button titles and placeholders, dialog text, theme names, picker labels, notifications, and author badges all route through `game.i18n.localize()` / `game.i18n.format()`. Key namespace: `WAYMARKS.*`.

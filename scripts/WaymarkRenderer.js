@@ -22,7 +22,7 @@
 import { NoteManager }        from "./NoteManager.js";
 import { WaymarkElement }     from "./WaymarkElement.js";
 import { WaymarkLayout }      from "./WaymarkLayout.js";
-import { emitRenderAll, emitSendToGM } from "./waymarks.js";
+import { emitRenderAll, emitSendToGM } from "./socket.js";
 import { WaymarkPermissionsApp }  from "./WaymarkPermissionsApp.js";
 import { WaymarkThemePickerApp }  from "./WaymarkThemePickerApp.js";
 

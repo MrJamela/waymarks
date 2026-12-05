@@ -2,7 +2,7 @@
   "id": "waymarks",
   "title": "Waymarks",
   "description": "Quickly place and manage resizable notes on your scenes and world. Supports player note creation and per-player permissions.",
-  "version": "0.8.3",
+  "version": "0.8.4",
   "compatibility": {
     "minimum": "13",
     "verified": "14"
